@@ -41,14 +41,13 @@ while running:
                 screen = pygame.display.set_mode((x, y), pygame.RESIZABLE)
             bar_width = (x - 40) // num_bars
             start_x = (x - num_bars * bar_width) // 2
-        try:
-            if event.type == pygame.KEYDOWN: 
-                if event.key == pygame.K_SPACE:
-                    if sorting_gen==None:
-                        sorting_gen=bubblesort(bars)
-                        sorting= not sorting
-        except StopIteration:
-            print("No more steps available.")
+        
+        if event.type == pygame.KEYDOWN: 
+            if event.key == pygame.K_SPACE:
+                if sorting_gen==None:
+                    sorting_gen=bubblesort(bars)
+                sorting= not sorting
+                
         if event.type == pygame.KEYUP: 
             if event.key == pygame.K_r:
                 bars = [random.randint(20,500) for i in range(num_bars)]

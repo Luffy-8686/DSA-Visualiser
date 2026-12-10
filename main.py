@@ -27,16 +27,16 @@ LOW_COLOR = (99, 102, 241)    # Indigo
 HIGH_COLOR = (236, 72, 153)   # Pink
 MIN_W, MIN_H = 500, 350
 
-pygame.display.set_caption("Algorithm Visualizer")
+current_algo=bubblesort
+pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()}")
 sorting= False
 sorting_gen=None
 active_indices=()
 frame_count=0
 sorted_sweep = -1
 
-current_algo=bubblesort
 while running:
-
+    pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()}")
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running= False
@@ -51,7 +51,9 @@ while running:
             if event.key == pygame.K_SPACE:
                 if sorting_gen==None:
                     sorting_gen=current_algo(bars)
+                    sorted_sweep = -1
                 sorting= not sorting
+                
             if not sorting:
                 if event.key == pygame.K_1:
                     current_algo=bubblesort
@@ -70,6 +72,7 @@ while running:
                 sorting= False
                 sorting_gen=None
                 active_indices=()
+                sorted_sweep = -1
 
     if sorting:
         try:
@@ -88,7 +91,7 @@ while running:
 
     if 0 <= sorted_sweep < num_bars:
         sorted_sweep += 0.5
-
+    
     for i, val in enumerate(bars):
         rect_x = start_x + i * bar_width
         max_bar_height = y - bottom_pad-40

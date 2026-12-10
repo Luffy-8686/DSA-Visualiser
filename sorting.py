@@ -14,7 +14,7 @@ def insertion_sort(arr):
         while j >= 0 and key < arr[j]:
             arr[j + 1] = arr[j]
             j -= 1
-            yield (j, j + 1)
+            yield (max(0, j), j + 1)
         arr[j + 1] = key
         yield (j + 1, i)
 

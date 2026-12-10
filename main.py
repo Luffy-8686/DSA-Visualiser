@@ -1,4 +1,4 @@
-from sorting import bubblesort
+from sorting import bubblesort,insertion_sort,selection_sort
 import pygame
 import random
 
@@ -34,6 +34,7 @@ active_indices=()
 frame_count=0
 sorted_sweep = -1
 
+current_algo=bubblesort
 while running:
 
     for event in pygame.event.get():
@@ -49,9 +50,19 @@ while running:
         if event.type == pygame.KEYDOWN: 
             if event.key == pygame.K_SPACE:
                 if sorting_gen==None:
-                    sorting_gen=bubblesort(bars)
+                    sorting_gen=current_algo(bars)
                 sorting= not sorting
-                
+            if not sorting:
+                if event.key == pygame.K_1:
+                    current_algo=bubblesort
+                    sorting_gen=None
+                elif event.key == pygame.K_2:
+                    current_algo=insertion_sort
+                    sorting_gen=None
+                elif event.key == pygame.K_3:
+                    current_algo=selection_sort
+                    sorting_gen=None
+            
         if event.type == pygame.KEYUP: 
             if event.key == pygame.K_r:
                 bars = [random.randint(20,500) for i in range(num_bars)]

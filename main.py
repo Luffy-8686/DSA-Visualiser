@@ -34,9 +34,10 @@ sorting_gen=None
 active_indices=()
 frame_count=0
 sorted_sweep = -1
+step_delay=4
 
 while running:
-    pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()}")
+    pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()} | Speed: {16 - step_delay}")
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running= False
@@ -73,10 +74,14 @@ while running:
                 sorting_gen=None
                 active_indices=()
                 sorted_sweep = -1
+            if event.key==pygame.K_UP:
+                step_delay=max(1,step_delay-1)
+            elif event.key==pygame.K_DOWN:
+                step_delay=min(15,step_delay+1)
 
     if sorting:
         try:
-            if frame_count % 4 == 0: 
+            if frame_count % step_delay == 0: 
                 active_indices=next(sorting_gen)
         except StopIteration:
             sorting= False

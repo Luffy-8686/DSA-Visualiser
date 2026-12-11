@@ -1,4 +1,4 @@
-from sorting import bubblesort,insertion_sort,selection_sort
+import sorting as sorting_
 import pygame
 import random
 
@@ -27,7 +27,7 @@ LOW_COLOR = (99, 102, 241)    # Indigo
 HIGH_COLOR = (236, 72, 153)   # Pink
 MIN_W, MIN_H = 500, 350
 
-current_algo=bubblesort
+current_algo=sorting_.bubblesort
 pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()}")
 sorting= False
 sorting_gen=None
@@ -57,13 +57,19 @@ while running:
                 
             if not sorting:
                 if event.key == pygame.K_1:
-                    current_algo=bubblesort
+                    current_algo=sorting_.bubblesort
                     sorting_gen=None
                 elif event.key == pygame.K_2:
-                    current_algo=insertion_sort
+                    current_algo=sorting_.insertion_sort
                     sorting_gen=None
                 elif event.key == pygame.K_3:
-                    current_algo=selection_sort
+                    current_algo=sorting_.selection_sort
+                    sorting_gen=None
+                elif event.key == pygame.K_4:
+                    current_algo=sorting_.merge_sort
+                    sorting_gen=None
+                elif event.key == pygame.K_5:
+                    current_algo=sorting_.quick_sort
                     sorting_gen=None
             
         if event.type == pygame.KEYUP: 
@@ -77,7 +83,7 @@ while running:
             if event.key==pygame.K_UP:
                 step_delay=max(1,step_delay-1)
             elif event.key==pygame.K_DOWN:
-                step_delay=min(15,step_delay+1)
+                step_delay=min(25,step_delay+1)
 
     if sorting:
         try:
@@ -109,6 +115,8 @@ while running:
             color=(239, 68, 68)
         elif active_indices and i==active_indices[1]:
             color=(56, 189, 248)
+        elif len(active_indices)>2 and i == active_indices[2]:
+            color=(250, 204, 21)
         else:
             color = get_bar_color(val)
         pygame.draw.rect(screen, color, (rect_x, rect_y, max(1,bar_width - 2), scaled_val), border_top_left_radius=4, border_top_right_radius=4)

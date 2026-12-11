@@ -20,7 +20,6 @@ bar_width=(x-40)//num_bars
 start_x = (x-num_bars*bar_width)//2
 bottom_pad=20
 bars = [random.randint(20,500) for i in range(num_bars)]
-display_bars = bars.copy()
 
 MIN_VAL, MAX_VAL = 20, 500
 LOW_COLOR = (99, 102, 241)    # Indigo
@@ -37,7 +36,7 @@ sorted_sweep = -1
 step_delay=4
 
 while running:
-    pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()} | Speed: {16 - step_delay}")
+    pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()} | Speed: {26 - step_delay}")
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running= False
@@ -75,7 +74,6 @@ while running:
         if event.type == pygame.KEYUP: 
             if event.key == pygame.K_r:
                 bars = [random.randint(20,500) for i in range(num_bars)]
-                display_bars = bars.copy()
                 sorting= False
                 sorting_gen=None
                 active_indices=()
@@ -97,26 +95,23 @@ while running:
 
     screen.fill((30,30,30))
 
-    for i in range(num_bars):
-        display_bars[i] += (bars[i] - display_bars[i]) * 0.1
-
     if 0 <= sorted_sweep < num_bars:
-        sorted_sweep += 0.5
+        sorted_sweep += 1
     
     for i, val in enumerate(bars):
         rect_x = start_x + i * bar_width
         max_bar_height = y - bottom_pad-40
-        scaled_val = int((display_bars[i]/MAX_VAL) * max_bar_height)
+        scaled_val = int((val/MAX_VAL) * max_bar_height)
         rect_y = y - scaled_val - bottom_pad
 
         if i <= sorted_sweep:
             color = (34, 197, 94)  # Bright green wave
         elif active_indices and i==active_indices[0]:
             color=(239, 68, 68)
-        elif active_indices and i==active_indices[1]:
-            color=(56, 189, 248)
         elif len(active_indices)>2 and i == active_indices[2]:
             color=(250, 204, 21)
+        elif active_indices and i==active_indices[1]:
+            color=(56, 189, 248)
         else:
             color = get_bar_color(val)
         pygame.draw.rect(screen, color, (rect_x, rect_y, max(1,bar_width - 2), scaled_val), border_top_left_radius=4, border_top_right_radius=4)

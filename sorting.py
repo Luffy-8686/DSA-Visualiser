@@ -2,21 +2,24 @@ def bubble_sort(arr):
     n=len(arr)
     for i in range(n):
         for j in range(0,n-i-1):
+            yield ((j,j+1), "compare")
             if arr[j]>arr[j+1]:
                 arr[j],arr[j+1]=arr[j+1],arr[j]
                 yield ((j,j+1), "swap")
-            yield ((j,j+1), "compare")
 
 def insertion_sort(arr):
     for i in range(1, len(arr)):
         key = arr[i]
         j = i - 1
         while j >= 0 and key < arr[j]:
-            arr[j + 1] = arr[j]
-            j -= 1
-            yield ((max(0, j), j + 1), "shift")
+            yield ((j,j+1),"compare")
+            arr[j+ 1]=arr[j]
+            j-=1
+            yield ((max(0,j),j+1),"shift")
+        if j >= 0:
+            yield ((j, j + 1),"compare")
         arr[j + 1] = key
-        yield ((j + 1, i), "insert")
+        yield ((j + 1, i),"insert")
 
 def selection_sort(arr):
     n = len(arr)

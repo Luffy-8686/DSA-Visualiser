@@ -113,7 +113,7 @@ while running:
     top_margin = max(65, int(95*scale))
     line1 = title_font.render(f"{name}  |  Time: {big_o}  |  Speed: {26 - step_delay}", True, (240, 240, 255))
     # line2 = info_font.render(f"Comparisons: {comparisons}   Swaps: {swaps}   |   [1-5] Algo  [Space] Run/Pause  [R] Reset  [Up/Down] Speed", True, (161, 161, 170))
-    line2_text = f"Comparisons: {comparisons}   Swaps: {swaps}   |   Algo Select: [1-5] | Run/Pause: [Space] | Reset: [R] | Speed: [Up/Down]"
+    line2_text = f"Comparisons: {comparisons}   Writes/Swaps: {swaps}   |   Algo Select: [1-5] | Run/Pause: [Space] | Reset: [R] | Speed: [Up/Down]"
     bottom_y = draw_wrapped_text(screen, line2_text, info_font, (161, 161,170), 20, line2_y, x - 40)
     screen.blit(line1, (20, 14))
     # screen.blit(line2, (20, line2_y))
@@ -141,8 +141,9 @@ while running:
                 sorting_gen=None
                 active_indices=()
                 active_action=None
-                text_surf = title_font.render(current_algo.__name__.capitalize(), True, (240, 240, 255))
-                screen.blit(text_surf, (20, 14))
+                comparisons=0
+                swaps=0
+                x_offsets=[0.0]*num_bars
                 sorted_sweep=-1
             
         if event.type == pygame.KEYUP: 
@@ -166,13 +167,16 @@ while running:
         try:
             if frame_count % step_delay == 0: 
                 active_indices, active_action=next(sorting_gen)
-                comparisons += 1
+                if active_action == "compare":
+                    comparisons += 1
+                elif active_action in ("swap", "insert", "shift", "merge", "overwrite"):
+                    swaps += 1
                 if active_action == "swap":
                     idx1, idx2 = active_indices[0], active_indices[1]
                     dist = (idx2 - idx1) * bar_width
                     x_offsets[idx1] += dist   # starts at idx2's old spot, slides to idx1
                     x_offsets[idx2] -= dist   # starts at idx1's old spot, slides to idx2
-                    swaps += 1
+                    # swaps += 1
         except StopIteration:
             sorting= False
             sorting_gen=None
@@ -180,7 +184,7 @@ while running:
             active_action=None
             sorted_sweep=0
 
-    is_swap = active_action == "swap"
+    is_swap = active_action in ("swap", "insert", "shift", "merge", "overwrite")
 
     if is_swap:
         first_active_color = SWAP_COLOR

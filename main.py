@@ -9,6 +9,37 @@ def get_bar_color(val):
     b = int(LOW_COLOR[2] + (HIGH_COLOR[2] - LOW_COLOR[2]) * t)
     return (r, g, b)
 
+def update_fonts(win_w):
+    scale=win_w/800
+    title_size = max(14,min(36, int(22 * scale)))
+    info_size = max(10,min(26, int(16 * scale)))
+    return (pygame.font.SysFont("consolas", title_size, bold=True),
+            pygame.font.SysFont("consolas", info_size))
+
+def draw_wrapped_text(surface, text, font, color, start_x, start_y, max_w, line_gap=4):
+    words = text.split(" ")
+    lines = []
+    current = ""
+
+    for word in words:
+        test = f"{current} {word}".strip()
+        if font.size(test)[0] <= max_w:
+            current = test
+        else:
+            if current:
+                lines.append(current)
+            current = word
+    if current:
+        lines.append(current)
+
+    y_pos = start_y
+    for line in lines:
+        surf = font.render(line, True, color)
+        surface.blit(surf, (start_x, y_pos))
+        y_pos += surf.get_height() + line_gap
+
+    return y_pos #Y ni chelli value
+
 pygame.init()
 x,y=800,600
 screen=pygame.display.set_mode((x,y),pygame.RESIZABLE)
@@ -41,20 +72,9 @@ LINE_COLOR    = (113, 113, 122)  # Warm Gray
 MIN_VAL, MAX_VAL = 20, 500
 MIN_W, MIN_H = 500, 350
 
+title_font, info_font = update_fonts(x)
 
-# title_font = pygame.font.SysFont("consolas", 22, bold=True)
-# info_font = pygame.font.SysFont("consolas", 16)
-
-current_algo=sorting_.bubblesort
-algorithms = {
-    pygame.K_1: sorting_.bubblesort,
-    pygame.K_2: sorting_.insertion_sort,
-    pygame.K_3: sorting_.selection_sort,
-    pygame.K_4: sorting_.merge_sort,
-    pygame.K_5: sorting_.quick_sort,
-}
-
-pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()}")
+pygame.display.set_caption(f"Algorithm Visualizer")
 sorting= False
 sorting_gen=None
 active_indices=()
@@ -64,8 +84,40 @@ sorted_sweep = -1
 step_delay=4
 x_offsets=[0.0]*num_bars
 
+current_algo=sorting_.bubble_sort
+algorithms = {
+    pygame.K_1: sorting_.bubble_sort,
+    pygame.K_2: sorting_.insertion_sort,
+    pygame.K_3: sorting_.selection_sort,
+    pygame.K_4: sorting_.merge_sort,
+    pygame.K_5: sorting_.quick_sort,
+}
+algo_info = {
+    sorting_.bubble_sort: ("Bubble Sort", f"O(n²)"),
+    sorting_.insertion_sort: ("Insertion Sort", f"O(n²)"),
+    sorting_.selection_sort: ("Selection Sort", f"O(n²)"),
+    sorting_.merge_sort: ("Merge Sort", f"O(n log n)"),
+    sorting_.quick_sort: ("Quick Sort", f"O(n log n)"),
+}
+comparisons=0
+swaps=0
+
 while running:
-    pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()} | Speed: {26 - step_delay}")
+
+    pygame.display.set_caption(f"Algorithm Visualizer | Speed: {26 - step_delay}")
+
+    screen.fill(BG_COLOR)
+    name, big_o = algo_info[current_algo]
+    scale=x/800
+    line2_y=14 + int(30*scale)
+    top_margin = max(65, int(95*scale))
+    line1 = title_font.render(f"{name}  |  Time: {big_o}  |  Speed: {26 - step_delay}", True, (240, 240, 255))
+    # line2 = info_font.render(f"Comparisons: {comparisons}   Swaps: {swaps}   |   [1-5] Algo  [Space] Run/Pause  [R] Reset  [Up/Down] Speed", True, (161, 161, 170))
+    line2_text = f"Comparisons: {comparisons}   Swaps: {swaps}   |   Algo Select: [1-5] | Run/Pause: [Space] | Reset: [R] | Speed: [Up/Down]"
+    bottom_y = draw_wrapped_text(screen, line2_text, info_font, (161, 161,170), 20, line2_y, x - 40)
+    screen.blit(line1, (20, 14))
+    # screen.blit(line2, (20, line2_y))
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running= False
@@ -75,6 +127,7 @@ while running:
                 screen = pygame.display.set_mode((x, y), pygame.RESIZABLE)
             bar_width = (x - 40) // num_bars
             start_x = (x - num_bars * bar_width) // 2
+            title_font, info_font = update_fonts(x)
         
         if event.type == pygame.KEYDOWN: 
             if event.key == pygame.K_SPACE:
@@ -88,9 +141,12 @@ while running:
                 sorting_gen=None
                 active_indices=()
                 active_action=None
+                text_surf = title_font.render(current_algo.__name__.capitalize(), True, (240, 240, 255))
+                screen.blit(text_surf, (20, 14))
                 sorted_sweep=-1
             
         if event.type == pygame.KEYUP: 
+
             if event.key == pygame.K_r:
                 bars = [random.randint(20,500) for i in range(num_bars)]
                 sorting= False
@@ -98,6 +154,9 @@ while running:
                 active_indices=()
                 active_action=None
                 sorted_sweep = -1
+                comparisons=0
+                swaps=0
+
             if event.key==pygame.K_UP:
                 step_delay=max(1,step_delay-1)
             elif event.key==pygame.K_DOWN:
@@ -107,11 +166,13 @@ while running:
         try:
             if frame_count % step_delay == 0: 
                 active_indices, active_action=next(sorting_gen)
+                comparisons += 1
                 if active_action == "swap":
                     idx1, idx2 = active_indices[0], active_indices[1]
                     dist = (idx2 - idx1) * bar_width
                     x_offsets[idx1] += dist   # starts at idx2's old spot, slides to idx1
                     x_offsets[idx2] -= dist   # starts at idx1's old spot, slides to idx2
+                    swaps += 1
         except StopIteration:
             sorting= False
             sorting_gen=None
@@ -119,9 +180,7 @@ while running:
             active_action=None
             sorted_sweep=0
 
-    screen.fill(BG_COLOR)
-
-    is_swap = active_action in ("swap", "overwrite")
+    is_swap = active_action == "swap"
 
     if is_swap:
         first_active_color = SWAP_COLOR
@@ -130,7 +189,7 @@ while running:
 
     for i, val in enumerate(bars):
         rect_x = start_x + i * bar_width + int(x_offsets[i])
-        max_bar_height = y - bottom_pad-40
+        max_bar_height = y-bottom_pad-(bottom_y+15)
         scaled_val = int((val/MAX_VAL) * max_bar_height)
         lift = 0
         if active_indices and i in active_indices[:2]:

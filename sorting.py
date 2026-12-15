@@ -4,8 +4,8 @@ def bubblesort(arr):
         for j in range(0,n-i-1):
             if arr[j]>arr[j+1]:
                 arr[j],arr[j+1]=arr[j+1],arr[j]
-                yield (j,j+1)
-            yield (j,j+1)
+                yield ((j,j+1), "swap")
+            yield ((j,j+1), "compare")
 
 def insertion_sort(arr):
     for i in range(1, len(arr)):
@@ -14,9 +14,9 @@ def insertion_sort(arr):
         while j >= 0 and key < arr[j]:
             arr[j + 1] = arr[j]
             j -= 1
-            yield (max(0, j), j + 1)
+            yield ((max(0, j), j + 1), "shift")
         arr[j + 1] = key
-        yield (j + 1, i)
+        yield ((j + 1, i), "insert")
 
 def selection_sort(arr):
     n = len(arr)
@@ -25,9 +25,10 @@ def selection_sort(arr):
         for j in range(i + 1, n):
             if arr[j] < arr[min_idx]:
                 min_idx = j
-            yield (min_idx, j)
-        arr[i], arr[min_idx] = arr[min_idx], arr[i]
-        yield (i, min_idx)
+            yield ((min_idx, j), "compare")
+        if min_idx != i:
+            arr[i], arr[min_idx] = arr[min_idx], arr[i]
+            yield ((i, min_idx), "swap")
 
 def merge(arr, left, mid, right):
     n1 = mid - left + 1
@@ -44,18 +45,18 @@ def merge(arr, left, mid, right):
         else:
             arr[k] = R[j]
             j += 1
-        yield (k, k)
+        yield ((k, k), "merge")
         k += 1
 
     while i < n1:
         arr[k] = L[i]
-        yield (k, k)
+        yield ((k, k), "merge")
         i += 1
         k += 1
 
     while j < n2:
         arr[k] = R[j]
-        yield (k, k)
+        yield ((k, k), "merge")
         j += 1
         k += 1
 
@@ -78,7 +79,7 @@ def partition(arr, low, high):
     for i in range(low, high + 1):
         if i == mid:
             continue
-        yield (i, mid, mid, "compare")
+        yield ((i, mid, mid), "compare")
         if arr[i] < pivot:
             left.append(arr[i])
         else:
@@ -90,7 +91,7 @@ def partition(arr, low, high):
     for offset, val in enumerate(combined):
         target = low + offset
         arr[target] = val
-        yield (target, pivot_index, pivot_index, "overwrite")
+        yield ((target, pivot_index, pivot_index), "overwrite")
 
     return pivot_index
 

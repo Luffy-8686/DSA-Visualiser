@@ -15,25 +15,54 @@ screen=pygame.display.set_mode((x,y),pygame.RESIZABLE)
 running=True
 
 clock=pygame.time.Clock()
-num_bars = int(input("Enter the number of bars (between 10 and 100): "))
+while True:
+    try:
+        num_bars = int(input("Enter the number of bars (between 10 and 100): "))
+    except ValueError:
+        print("Please enter a whole number between 10 and 100.")
+        continue
+    if 10 <= num_bars <= 100:
+        break
+    print("The number of bars must be between 10 and 100.")
+
 bar_width=(x-40)//num_bars
 start_x = (x-num_bars*bar_width)//2
 bottom_pad=20
 bars = [random.randint(20,500) for i in range(num_bars)]
 
+BG_COLOR      = (24, 24, 27)     # Dark Zinc
+LOW_COLOR     = (249, 115, 22)   # Tangerine
+HIGH_COLOR    = (236, 72, 153)   # Magenta
+COMPARE_COLOR = (56, 189, 248)   # Sky Blue
+SWAP_COLOR    = (255, 255, 255)  # Crisp White
+PIVOT_COLOR   = (250, 204, 21)   # Gold
+SWEEP_COLOR   = (34, 197, 94)    # Emerald Green
+LINE_COLOR    = (113, 113, 122)  # Warm Gray
 MIN_VAL, MAX_VAL = 20, 500
-LOW_COLOR = (99, 102, 241)    # Indigo
-HIGH_COLOR = (236, 72, 153)   # Pink
 MIN_W, MIN_H = 500, 350
 
+
+# title_font = pygame.font.SysFont("consolas", 22, bold=True)
+# info_font = pygame.font.SysFont("consolas", 16)
+
 current_algo=sorting_.bubblesort
+algorithms = {
+    pygame.K_1: sorting_.bubblesort,
+    pygame.K_2: sorting_.insertion_sort,
+    pygame.K_3: sorting_.selection_sort,
+    pygame.K_4: sorting_.merge_sort,
+    pygame.K_5: sorting_.quick_sort,
+}
+
 pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()}")
 sorting= False
 sorting_gen=None
 active_indices=()
+active_action=None
 frame_count=0
 sorted_sweep = -1
 step_delay=4
+x_offsets=[0.0]*num_bars
 
 while running:
     pygame.display.set_caption(f"Algorithm Visualizer - {current_algo.__name__.capitalize()} | Speed: {26 - step_delay}")
@@ -54,22 +83,12 @@ while running:
                     sorted_sweep = -1
                 sorting= not sorting
                 
-            if not sorting:
-                if event.key == pygame.K_1:
-                    current_algo=sorting_.bubblesort
-                    sorting_gen=None
-                elif event.key == pygame.K_2:
-                    current_algo=sorting_.insertion_sort
-                    sorting_gen=None
-                elif event.key == pygame.K_3:
-                    current_algo=sorting_.selection_sort
-                    sorting_gen=None
-                elif event.key == pygame.K_4:
-                    current_algo=sorting_.merge_sort
-                    sorting_gen=None
-                elif event.key == pygame.K_5:
-                    current_algo=sorting_.quick_sort
-                    sorting_gen=None
+            if not sorting and event.key in algorithms:
+                current_algo=algorithms[event.key]
+                sorting_gen=None
+                active_indices=()
+                active_action=None
+                sorted_sweep=-1
             
         if event.type == pygame.KEYUP: 
             if event.key == pygame.K_r:
@@ -77,6 +96,7 @@ while running:
                 sorting= False
                 sorting_gen=None
                 active_indices=()
+                active_action=None
                 sorted_sweep = -1
             if event.key==pygame.K_UP:
                 step_delay=max(1,step_delay-1)
@@ -86,43 +106,66 @@ while running:
     if sorting:
         try:
             if frame_count % step_delay == 0: 
-                active_indices=next(sorting_gen)
+                active_indices, active_action=next(sorting_gen)
+                if active_action == "swap":
+                    idx1, idx2 = active_indices[0], active_indices[1]
+                    dist = (idx2 - idx1) * bar_width
+                    x_offsets[idx1] += dist   # starts at idx2's old spot, slides to idx1
+                    x_offsets[idx2] -= dist   # starts at idx1's old spot, slides to idx2
         except StopIteration:
             sorting= False
             sorting_gen=None
             active_indices=()
+            active_action=None
             sorted_sweep=0
 
-    screen.fill((30,30,30))
+    screen.fill(BG_COLOR)
 
-    if 0 <= sorted_sweep < num_bars:
-        sorted_sweep += 1
-    
+    is_swap = active_action in ("swap", "overwrite")
+
+    if is_swap:
+        first_active_color = SWAP_COLOR
+    else:
+        first_active_color = COMPARE_COLOR
+
     for i, val in enumerate(bars):
-        rect_x = start_x + i * bar_width
+        rect_x = start_x + i * bar_width + int(x_offsets[i])
         max_bar_height = y - bottom_pad-40
         scaled_val = int((val/MAX_VAL) * max_bar_height)
-        rect_y = y - scaled_val - bottom_pad
+        lift = 0
+        if active_indices and i in active_indices[:2]:
+            lift = 10 if is_swap else 5
+        rect_y = y - scaled_val - bottom_pad - lift
 
         if i <= sorted_sweep:
-            color = (34, 197, 94)  # Bright green wave
+            color = SWEEP_COLOR
         elif active_indices and i==active_indices[0]:
-            color=(239, 68, 68)
+            color=first_active_color
         elif len(active_indices)>2 and i == active_indices[2]:
-            color=(250, 204, 21)
+            color=PIVOT_COLOR
         elif active_indices and i==active_indices[1]:
-            color=(56, 189, 248)
+            color=COMPARE_COLOR
         else:
             color = get_bar_color(val)
         pygame.draw.rect(screen, color, (rect_x, rect_y, max(1,bar_width - 2), scaled_val), border_top_left_radius=4, border_top_right_radius=4)
 
-    pygame.draw.line(screen,(160, 165, 175),(start_x-5,y-bottom_pad),(x-start_x+3,y-bottom_pad),3)
-    pygame.draw.circle(screen,(160, 165, 175),(start_x-4,y-bottom_pad+1),1)
-    pygame.draw.circle(screen,(160, 165, 175),(x-start_x+3,y-bottom_pad+1),1)
+    decay=0.2**(1/step_delay)
+    for i in range(num_bars):
+        x_offsets[i] *= decay
+        if abs(x_offsets[i]) < 0.5:
+            x_offsets[i] = 0.0
+
+    if 0 <= sorted_sweep < num_bars:
+        sorted_sweep += 1
+
+    pygame.draw.line(screen, LINE_COLOR, (start_x-5,y-bottom_pad), (x-start_x+3,y-bottom_pad), 3)
+    pygame.draw.circle(screen, LINE_COLOR, (start_x-4,y-bottom_pad+1), 1)
+    pygame.draw.circle(screen, LINE_COLOR, (x-start_x+3,y-bottom_pad+1), 1)
 
     if active_indices:
         marker_y = y - bottom_pad + 10
-        for idx, m_color in zip(active_indices, [(239, 68, 68), (56, 189, 248)]):
+        marker_colors = [first_active_color, COMPARE_COLOR]
+        for idx, m_color in zip(active_indices, marker_colors):
             cx = start_x + idx * bar_width + (bar_width - 2) // 2
             pygame.draw.circle(screen, m_color, (cx, marker_y), 4)
 

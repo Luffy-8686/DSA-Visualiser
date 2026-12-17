@@ -154,6 +154,7 @@ while running:
                 sorting_gen=None
                 active_indices=()
                 active_action=None
+                x_offsets=[0.0]*num_bars
                 sorted_sweep = -1
                 comparisons=0
                 swaps=0

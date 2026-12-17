@@ -72,12 +72,11 @@ def make_grid(rows,grid_width):
             grid[i].append(node)
     return grid
 
-def draw_grid_lines(screen,rows,grid_width):
-    gap=grid_width//rows
-    for i in range(rows):
-        pygame.draw.line(screen,GRID_COLOR,(0,i*gap),(grid_width,i*gap))
-        for j in range(rows):
-            pygame.draw.line(screen,GRID_COLOR,(j*gap,0),(j*gap,grid_width))
+def draw_grid_lines(screen, rows, grid_width):
+    gap = grid_width // rows
+    for i in range(rows + 1):
+        pygame.draw.line(screen, GRID_COLOR, (0, i * gap), (grid_width, i * gap))
+        pygame.draw.line(screen, GRID_COLOR, (i * gap, 0), (i * gap, grid_width))
 
 def draw_board(screen,grid,rows,grid_width):
     screen.fill(EMPTY_COLOR)
@@ -103,3 +102,4 @@ if __name__=="__main__":
                 running=False
 
     #kale
+pygame.quit()

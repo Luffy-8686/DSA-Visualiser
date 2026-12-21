@@ -1,4 +1,5 @@
 import pygame
+from collections import deque
 
 EMPTY_COLOR   = (30, 30, 36)     # Unvisited cell
 WALL_COLOR    = (113, 113, 122)  # Obstacle / Wall
@@ -86,6 +87,48 @@ def draw_board(screen,grid,rows,grid_width):
     draw_grid_lines(screen,rows,grid_width)
     pygame.display.update()
 
+def get_clicked_pos(pos, rows, grid_width):
+    gap = grid_width // rows
+    y, x = pos
+    row = y // gap
+    col = x // gap
+    return col,row
+
+def reconstruct_path(came_from,current,start,end):
+    while current in came_from:
+        current=came_from[current]
+        if current!=start and current!=end:
+            current.make_path()
+        yield "Path"
+
+def bfs(grid, start, end):
+    queue = deque([start])
+    visited = {start}
+    came_from = {}
+
+    while queue:
+        current = queue.popleft()
+
+        if current == end:
+            yield from reconstruct_path(came_from, end, start, end)
+            start.make_start()
+            end.make_end()
+            return True
+
+        for neighbor in current.neighbors:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                came_from[neighbor] = current
+                queue.append(neighbor)
+                if neighbor != end:
+                    neighbor.make_open()
+
+        if current != start:
+            current.make_visited()
+        yield "search"
+
+    return False
+   
 #Main func 
 if __name__=="__main__":
     pygame.init()
@@ -96,10 +139,44 @@ if __name__=="__main__":
     grid=make_grid(ROWS,WIDTH)
     draw_board(WIN,grid,ROWS,WIDTH)
     running=True
+
+    start=None
+    end=None
+    algo_gen=None
+    running_algo=False
+    
     while running:
         for event in pygame.event.get():
             if event.type==pygame.QUIT:
                 running=False
+            if event.type==pygame.KEYDOWN:
+                if event.key==pygame.K_c:  
+                    start=None
+                    end=None
+                    grid=make_grid(ROWS,WIDTH)
+        draw_board(WIN,grid,ROWS,WIDTH)
+        if pygame.mouse.get_pressed()[0]:
+            row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
+            if 0 <= row < ROWS and 0 <= col < ROWS:
+                node = grid[row][col]
+                if not start and node != end:
+                    start = node
+                    start.make_start()
+                elif not end and node != start:
+                    end = node
+                    end.make_end()
+                elif node != start and node != end:
+                    node.make_wall()
+
+        elif pygame.mouse.get_pressed()[2]:
+            row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
+            if 0 <= row < ROWS and 0 <= col < ROWS:
+                node = grid[row][col]
+                node.reset()
+                if node == start:
+                    start = None
+                elif node == end:
+                    end = None
 
     #kale
 pygame.quit()

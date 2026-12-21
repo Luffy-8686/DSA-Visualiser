@@ -139,22 +139,69 @@ if __name__=="__main__":
     grid=make_grid(ROWS,WIDTH)
     draw_board(WIN,grid,ROWS,WIDTH)
     running=True
+    clock=pygame.time.Clock()
 
     start=None
     end=None
     algo_gen=None
     running_algo=False
-    
+
     while running:
+        clock.tick(10)
         for event in pygame.event.get():
             if event.type==pygame.QUIT:
                 running=False
             if event.type==pygame.KEYDOWN:
-                if event.key==pygame.K_c:  
-                    start=None
-                    end=None
-                    grid=make_grid(ROWS,WIDTH)
+                if event.key == pygame.K_b and start and end and not running_algo:
+                    for row in grid:
+                        for node in row:
+                            node.update_neighbors(grid)
+                    algo_gen = bfs(grid, start, end)
+                    running_algo = True
+
+                if event.key == pygame.K_c:  # Clear grid
+                    start = None
+                    end = None
+                    grid = make_grid(ROWS, WIDTH)
+                    algo_gen = None
+                    running_algo = False
+
+        if not running_algo:
+            if pygame.mouse.get_pressed()[0]:  
+                row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
+                if 0 <= row < ROWS and 0 <= col < ROWS:
+                    node = grid[row][col]
+                    if not start and node != end:
+                        start = node
+                        start.make_start()
+                    elif not end and node != start:
+                        end = node
+                        end.make_end()
+                    elif node != start and node != end:
+                        node.make_wall()
+
+            elif pygame.mouse.get_pressed()[2]:
+                row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
+                if 0 <= row < ROWS and 0 <= col < ROWS:
+                    node = grid[row][col]
+                    node.reset()
+                    if node == start:
+                        start = None
+                    elif node == end:
+                        end = None
+
+        if running_algo:
+            try:
+                next(algo_gen)
+            except StopIteration as e:
+                running_algo = False
+                algo_gen = None
+                if e.value is False:
+                    print("No Path Found")
+
+        clock.tick(10)
         draw_board(WIN,grid,ROWS,WIDTH)
+        
         if pygame.mouse.get_pressed()[0]:
             row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
             if 0 <= row < ROWS and 0 <= col < ROWS:

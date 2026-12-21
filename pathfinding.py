@@ -89,10 +89,8 @@ def draw_board(screen,grid,rows,grid_width):
 
 def get_clicked_pos(pos, rows, grid_width):
     gap = grid_width // rows
-    y, x = pos
-    row = y // gap
-    col = x // gap
-    return col,row
+    x, y = pos
+    return y // gap, x // gap
 
 def reconstruct_path(came_from,current,start,end):
     while current in came_from:
@@ -145,9 +143,11 @@ if __name__=="__main__":
     end=None
     algo_gen=None
     running_algo=False
+    frame_count=0
+    step_delay=4
 
     while running:
-        clock.tick(10)
+        pygame.display.set_caption(f"Pathfinding Visualizer | speed: {26-step_delay}")
         for event in pygame.event.get():
             if event.type==pygame.QUIT:
                 running=False
@@ -165,6 +165,11 @@ if __name__=="__main__":
                     grid = make_grid(ROWS, WIDTH)
                     algo_gen = None
                     running_algo = False
+
+                if event.key==pygame.K_UP:
+                    step_delay=max(1,step_delay-1)
+                elif event.key==pygame.K_DOWN:
+                    step_delay=min(25,step_delay+1)
 
         if not running_algo:
             if pygame.mouse.get_pressed()[0]:  
@@ -192,38 +197,16 @@ if __name__=="__main__":
 
         if running_algo:
             try:
-                next(algo_gen)
+                if frame_count % step_delay == 0:
+                    next(algo_gen)
             except StopIteration as e:
                 running_algo = False
                 algo_gen = None
                 if e.value is False:
                     print("No Path Found")
 
-        clock.tick(10)
         draw_board(WIN,grid,ROWS,WIDTH)
-        
-        if pygame.mouse.get_pressed()[0]:
-            row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
-            if 0 <= row < ROWS and 0 <= col < ROWS:
-                node = grid[row][col]
-                if not start and node != end:
-                    start = node
-                    start.make_start()
-                elif not end and node != start:
-                    end = node
-                    end.make_end()
-                elif node != start and node != end:
-                    node.make_wall()
-
-        elif pygame.mouse.get_pressed()[2]:
-            row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
-            if 0 <= row < ROWS and 0 <= col < ROWS:
-                node = grid[row][col]
-                node.reset()
-                if node == start:
-                    start = None
-                elif node == end:
-                    end = None
-
+        clock.tick(60)
+        frame_count += 1
     #kale
-pygame.quit()
+    pygame.quit()

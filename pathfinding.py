@@ -1,4 +1,4 @@
-import pygame
+import pygame,heapq
 from collections import deque
 
 EMPTY_COLOR   = (30, 30, 36)     # Unvisited cell
@@ -126,6 +126,43 @@ def bfs(grid, start, end):
         yield "search"
 
     return False
+
+def dijkstra(grid, start, end):
+    count = 0
+    pq = [(0, count, start)]
+    came_from = {}
+    dist = {node: float("inf") for row in grid for node in row}
+    dist[start] = 0
+    visited = set()
+
+    while pq:
+        _, _, current = heapq.heappop(pq)
+
+        if current in visited:
+            continue
+        visited.add(current)
+
+        if current == end:
+            yield from reconstruct_path(came_from, end, start, end)
+            start.make_start()
+            end.make_end()
+            return True
+
+        for neighbor in current.neighbors:
+            new_dist = dist[current] + 1  # every step costs 1 on an unweighted grid
+            if new_dist < dist[neighbor]:
+                dist[neighbor] = new_dist
+                came_from[neighbor] = current
+                count += 1
+                heapq.heappush(pq, (new_dist, count, neighbor))
+                if neighbor != end:
+                    neighbor.make_open()
+
+        if current != start:
+            current.make_visited()
+        yield "search"
+
+    return False
    
 #Main func 
 if __name__=="__main__":
@@ -157,6 +194,13 @@ if __name__=="__main__":
                         for node in row:
                             node.update_neighbors(grid)
                     algo_gen = bfs(grid, start, end)
+                    running_algo = True
+
+                if event.key == pygame.K_d and start and end and not running_algo:
+                    for row in grid:
+                        for node in row:
+                            node.update_neighbors(grid)
+                    algo_gen = dijkstra(grid, start, end)
                     running_algo = True
 
                 if event.key == pygame.K_c:  # Clear grid

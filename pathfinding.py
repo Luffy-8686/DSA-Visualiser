@@ -164,31 +164,29 @@ def dijkstra(grid, start, end):
 
     return False
    
-#Main func 
-if __name__=="__main__":
-    pygame.init()
-    WIDTH=625
-    ROWS=25
-    WIN=pygame.display.set_mode((WIDTH,WIDTH))
-    pygame.display.set_caption("Pathfinding Visualizer")
-    grid=make_grid(ROWS,WIDTH)
-    draw_board(WIN,grid,ROWS,WIDTH)
-    running=True
-    clock=pygame.time.Clock()
+def run_pathfinding(screen):
+    WIDTH = 625
+    ROWS = 25
+    grid = make_grid(ROWS, WIDTH)
+    draw_board(screen, grid, ROWS, WIDTH)
+    running = True
+    clock = pygame.time.Clock()
 
-    start=None
-    end=None
-    algo_gen=None
-    running_algo=False
-    frame_count=0
-    step_delay=4
+    start = None
+    end = None
+    algo_gen = None
+    running_algo = False
+    frame_count = 0
+    step_delay = 4
 
     while running:
-        pygame.display.set_caption(f"Pathfinding Visualizer | speed: {26-step_delay}")
+        pygame.display.set_caption(f"Pathfinding Visualizer | speed: {26 - step_delay}")
         for event in pygame.event.get():
-            if event.type==pygame.QUIT:
-                running=False
-            if event.type==pygame.KEYDOWN:
+            if event.type == pygame.QUIT:
+                return "quit"
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    return "menu"
                 if event.key == pygame.K_b and start and end and not running_algo:
                     for row in grid:
                         for node in row:
@@ -210,11 +208,12 @@ if __name__=="__main__":
                     algo_gen = None
                     running_algo = False
 
-                if event.key==pygame.K_UP:
-                    step_delay=max(1,step_delay-1)
-                elif event.key==pygame.K_DOWN:
-                    step_delay=min(25,step_delay+1)
+                if event.key == pygame.K_UP:
+                    step_delay = max(1, step_delay - 1)
+                elif event.key == pygame.K_DOWN:
+                    step_delay = min(25, step_delay + 1)
 
+        #running_algo block
         if not running_algo:
             if pygame.mouse.get_pressed()[0]:  
                 row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
@@ -228,7 +227,7 @@ if __name__=="__main__":
                         end.make_end()
                     elif node != start and node != end:
                         node.make_wall()
-
+        
             elif pygame.mouse.get_pressed()[2]:
                 row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
                 if 0 <= row < ROWS and 0 <= col < ROWS:
@@ -238,7 +237,7 @@ if __name__=="__main__":
                         start = None
                     elif node == end:
                         end = None
-
+        
         if running_algo:
             try:
                 if frame_count % step_delay == 0:
@@ -249,8 +248,12 @@ if __name__=="__main__":
                 if e.value is False:
                     print("No Path Found")
 
-        draw_board(WIN,grid,ROWS,WIDTH)
+        draw_board(screen, grid, ROWS, WIDTH)
         clock.tick(60)
         frame_count += 1
-    #kale
+
+if __name__ == "__main__":
+    pygame.init()
+    screen = pygame.display.set_mode((625, 625))
+    run_pathfinding(screen)
     pygame.quit()

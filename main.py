@@ -55,6 +55,8 @@ def run_menu(screen):
     title_font = pygame.font.SysFont("consolas", 42, bold=True)
     btn_font = pygame.font.SysFont("consolas", 24, bold=True)
     sub_font = pygame.font.SysFont("consolas", 16)
+    pygame.display.set_caption("DSA Visualizer")
+    MIN_W, MIN_H = screen.get_size()
 
     while True:
         w, h = screen.get_size()
@@ -65,7 +67,7 @@ def run_menu(screen):
         screen.blit(title, title.get_rect(center=(w // 2, h // 4)))
 
         # Centered button rects
-        btn_w, btn_h = 340, 60
+        btn_w, btn_h = 360, 60
         sort_rect = pygame.Rect(w // 2 - btn_w // 2, h // 2 - 45, btn_w, btn_h)
         path_rect = pygame.Rect(w // 2 - btn_w // 2, h // 2 + 35, btn_w, btn_h)
         mouse_pos = pygame.mouse.get_pos()
@@ -98,6 +100,60 @@ def run_menu(screen):
                     return "sorting"
                 if path_rect.collidepoint(event.pos):
                     return "pathfinding"
+            if event.type == pygame.VIDEORESIZE:
+                x, y = max(MIN_W, event.w), max(MIN_H, event.h)
+                if event.w < MIN_W or event.h < MIN_H:
+                    screen = pygame.display.set_mode((x, y), pygame.RESIZABLE)
+
+        pygame.display.flip()
+        clock.tick(60)
+
+def ask_num_bars(screen):
+    clock = pygame.time.Clock()
+    title_font = pygame.font.SysFont("consolas", 26, bold=True)
+    input_font = pygame.font.SysFont("consolas", 32, bold=True)
+    hint_font = pygame.font.SysFont("consolas", 16)
+
+    user_text = "50"
+    error_msg = ""
+
+    while True:
+        w, h = screen.get_size()
+        screen.fill(BG_COLOR)
+
+        title = title_font.render("Enter number of bars (10 - 100)", True, (240, 240, 255))
+        screen.blit(title, title.get_rect(center=(w // 2, h // 2 - 75)))
+
+        box = pygame.Rect(w // 2 - 100, h // 2 - 30, 200, 60)
+        pygame.draw.rect(screen, (38, 38, 44), box, border_radius=10)
+        pygame.draw.rect(screen, LOW_COLOR, box, width=2, border_radius=10)
+
+        txt = input_font.render(user_text, True, (255, 255, 255))
+        screen.blit(txt, txt.get_rect(center=box.center))
+
+        if error_msg:
+            err = hint_font.render(error_msg, True, (244, 63, 94))
+            screen.blit(err, err.get_rect(center=(w // 2, h // 2 + 52)))
+
+        hint = hint_font.render("Enter to start  |  Esc for menu", True, LINE_COLOR)
+        screen.blit(hint, hint.get_rect(center=(w // 2, h // 2 + 88)))
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return "quit"
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    return "menu"
+                elif event.key == pygame.K_RETURN:
+                    if user_text.isdigit() and 10 <= int(user_text) <= 500:
+                        return int(user_text)
+                    error_msg = "Please enter a whole number between 10 and 500."
+                elif event.key == pygame.K_BACKSPACE:
+                    user_text = user_text[:-1]
+                    error_msg = ""
+                elif event.unicode.isdigit() and len(user_text) < 3:
+                    user_text += event.unicode
+                    error_msg = ""
 
         pygame.display.flip()
         clock.tick(60)
@@ -144,15 +200,11 @@ def run_sorting(screen):
     x, y = screen.get_size()
     running = True
     clock=pygame.time.Clock()
-    while True:
-        try:
-            num_bars = int(input("Enter the number of bars (between 10 and 100): "))
-        except ValueError:
-            print("Please enter a whole number between 10 and 100.")
-            continue
-        if 10 <= num_bars <= 100:
-            break
-        print("The number of bars must be between 10 and 100.")
+    
+    result = ask_num_bars(screen)
+    if result in ("quit", "menu"):
+        return result
+    num_bars = result
 
     bar_width=(x-40)//num_bars
     start_x = (x-num_bars*bar_width)//2

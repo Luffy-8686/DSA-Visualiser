@@ -221,14 +221,6 @@ def run_sorting(screen):
     bottom_pad=20
     bars = [random.randint(20,500) for i in range(num_bars)]
 
-    BG_COLOR      = (24, 24, 27)     # Dark Zinc
-    LOW_COLOR     = (249, 115, 22)   # Tangerine
-    HIGH_COLOR    = (236, 72, 153)   # Magenta
-    COMPARE_COLOR = (56, 189, 248)   # Sky Blue
-    SWAP_COLOR    = (255, 255, 255)  # Crisp White
-    PIVOT_COLOR   = (250, 204, 21)   # Gold
-    SWEEP_COLOR   = (34, 197, 94)    # Emerald Green
-    LINE_COLOR    = (113, 113, 122)  # Warm Gray
     MIN_VAL, MAX_VAL = 20, 500
     MIN_W, MIN_H = 500, 350
 
@@ -298,6 +290,8 @@ def run_sorting(screen):
                     if sorting_gen==None:
                         sorting_gen=current_algo(bars)
                         sorted_sweep = -1
+                        comparisons=0
+                        swaps=0
                     sorting= not sorting
                     
                 if not sorting and event.key in algorithms:

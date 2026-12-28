@@ -227,7 +227,8 @@ def run_pathfinding(screen):
 
         #running_algo block
         if not running_algo:
-            if pygame.mouse.get_pressed()[0]:  
+            if pygame.mouse.get_pressed()[0]: 
+                no_path=False
                 row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
                 if 0 <= row < ROWS and 0 <= col < ROWS:
                     node = grid[row][col]
@@ -241,6 +242,7 @@ def run_pathfinding(screen):
                         node.make_wall()
         
             elif pygame.mouse.get_pressed()[2]:
+                no_path=False
                 row, col = get_clicked_pos(pygame.mouse.get_pos(), ROWS, WIDTH)
                 if 0 <= row < ROWS and 0 <= col < ROWS:
                     node = grid[row][col]

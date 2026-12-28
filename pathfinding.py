@@ -163,7 +163,13 @@ def dijkstra(grid, start, end):
         yield "search"
 
     return False
-   
+
+def clear_search(grid, start, end):
+    for row in grid:
+        for node in row:
+            if not node.is_wall() and node != start and node != end:
+                node.reset()
+
 def run_pathfinding(screen):
     WIDTH = 625
     ROWS = 25
@@ -178,6 +184,8 @@ def run_pathfinding(screen):
     running_algo = False
     frame_count = 0
     step_delay = 4
+    no_path=False
+    banner_font = pygame.font.SysFont("consolas", 32, bold=True)
 
     while running:
         pygame.display.set_caption(f"Pathfinding Visualizer | speed: {26 - step_delay}")
@@ -190,6 +198,8 @@ def run_pathfinding(screen):
                 if event.key == pygame.K_b and start and end and not running_algo:
                     for row in grid:
                         for node in row:
+                            clear_search(grid, start, end)
+                            no_path=False
                             node.update_neighbors(grid)
                     algo_gen = bfs(grid, start, end)
                     running_algo = True
@@ -197,6 +207,8 @@ def run_pathfinding(screen):
                 if event.key == pygame.K_d and start and end and not running_algo:
                     for row in grid:
                         for node in row:
+                            clear_search(grid, start, end)
+                            no_path=False
                             node.update_neighbors(grid)
                     algo_gen = dijkstra(grid, start, end)
                     running_algo = True
@@ -207,6 +219,7 @@ def run_pathfinding(screen):
                     grid = make_grid(ROWS, WIDTH)
                     algo_gen = None
                     running_algo = False
+                    no_path=False
 
                 if event.key == pygame.K_UP:
                     step_delay = max(1, step_delay - 1)
@@ -246,11 +259,17 @@ def run_pathfinding(screen):
                 running_algo = False
                 algo_gen = None
                 if e.value is False:
-                    print("No Path Found")
+                    no_path = True
 
         draw_board(screen, grid, ROWS, WIDTH)
+        if no_path:
+            msg = banner_font.render("No Path Found!", True, (255, 255, 255))
+            bg_rect = msg.get_rect(center=(WIDTH // 2, WIDTH // 2)).inflate(30, 20)
+            pygame.draw.rect(screen, (244, 63, 94), bg_rect, border_radius=10)
+            screen.blit(msg, msg.get_rect(center=(WIDTH // 2, WIDTH // 2)))
         clock.tick(60)
         frame_count += 1
+        pygame.display.update()
 
 if __name__ == "__main__":
     pygame.init()

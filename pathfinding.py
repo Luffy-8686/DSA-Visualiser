@@ -85,7 +85,6 @@ def draw_board(screen,grid,rows,grid_width):
         for node in row:
             node.draw(screen)
     draw_grid_lines(screen,rows,grid_width)
-    pygame.display.update()
 
 def get_clicked_pos(pos, rows, grid_width):
     gap = grid_width // rows
@@ -196,19 +195,19 @@ def run_pathfinding(screen):
                 if event.key == pygame.K_ESCAPE:
                     return "menu"
                 if event.key == pygame.K_b and start and end and not running_algo:
+                    clear_search(grid, start, end)
+                    no_path=False
                     for row in grid:
                         for node in row:
-                            clear_search(grid, start, end)
-                            no_path=False
                             node.update_neighbors(grid)
                     algo_gen = bfs(grid, start, end)
                     running_algo = True
 
                 if event.key == pygame.K_d and start and end and not running_algo:
+                    clear_search(grid, start, end)
+                    no_path=False
                     for row in grid:
                         for node in row:
-                            clear_search(grid, start, end)
-                            no_path=False
                             node.update_neighbors(grid)
                     algo_gen = dijkstra(grid, start, end)
                     running_algo = True
